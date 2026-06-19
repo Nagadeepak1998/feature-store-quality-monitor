@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -e '.[dev]'
+      - name: Lint
+        run: ruff check .
+      - name: Test
+        run: pytest
+      - name: Smoke evaluate
+        run: feature-quality-monitor evaluate --input samples/current_batch_good.csv --baseline samples/baseline_profile.json --output reports/ci-report.json
+      - name: Build image
+        run: docker build -t feature-store-quality-monitor:ci .
+

@@ -1,0 +1,12 @@
+ticket_id,account_age_days,prior_ticket_count,message_length,sentiment_score,plan_tier,region,channel
+t-101,125,3,410,0.22,pro,us,email
+t-102,790,11,230,-0.08,enterprise,eu,portal
+t-103,34,1,155,0.04,free,us,chat
+t-104,470,7,830,-0.28,pro,apac,email
+t-105,1490,21,600,0.12,enterprise,us,phone
+t-106,19,0,95,0.31,free,latam,chat
+t-107,230,4,310,0.01,pro,eu,portal
+t-108,1000,15,720,-0.18,enterprise,apac,email
+t-109,80,2,190,0.21,free,us,chat
+t-110,650,8,500,-0.03,pro,us,portal
+

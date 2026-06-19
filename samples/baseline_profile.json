@@ -1,0 +1,86 @@
+{
+  "categorical": {
+    "channel": {
+      "frequencies": {
+        "chat": 0.3,
+        "email": 0.3,
+        "phone": 0.1,
+        "portal": 0.3
+      },
+      "null_rate": 0.0
+    },
+    "plan_tier": {
+      "frequencies": {
+        "enterprise": 0.3,
+        "free": 0.3,
+        "pro": 0.4
+      },
+      "null_rate": 0.0
+    },
+    "region": {
+      "frequencies": {
+        "apac": 0.2,
+        "eu": 0.2,
+        "latam": 0.1,
+        "us": 0.5
+      },
+      "null_rate": 0.0
+    }
+  },
+  "contract": "support-ticket-routing-features",
+  "numeric": {
+    "account_age_days": {
+      "histogram": [
+        0.7,
+        0.2,
+        0.1,
+        0.0,
+        0.0
+      ],
+      "max": 1500.0,
+      "mean": 483.0,
+      "min": 15.0,
+      "null_rate": 0.0
+    },
+    "message_length": {
+      "histogram": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max": 850.0,
+      "mean": 408.0,
+      "min": 90.0,
+      "null_rate": 0.0
+    },
+    "prior_ticket_count": {
+      "histogram": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max": 22.0,
+      "mean": 7.7,
+      "min": 0.0,
+      "null_rate": 0.0
+    },
+    "sentiment_score": {
+      "histogram": [
+        0.0,
+        0.1,
+        0.7,
+        0.2,
+        0.0
+      ],
+      "max": 0.3,
+      "mean": 0.025,
+      "min": -0.3,
+      "null_rate": 0.0
+    }
+  },
+  "row_count": 10
+}

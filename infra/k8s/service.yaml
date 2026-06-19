@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: feature-quality-monitor
+spec:
+  selector:
+    app: feature-quality-monitor
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8000
+

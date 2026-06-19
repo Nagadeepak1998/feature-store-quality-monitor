@@ -1,0 +1,49 @@
+from __future__ import annotations
+
+from pathlib import Path
+from time import perf_counter
+from typing import Any
+
+from fastapi import FastAPI, Response
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
+from pydantic import BaseModel, Field
+
+from feature_store_quality_monitor.contracts import SUPPORT_TICKET_FEATURE_CONTRACT
+from feature_store_quality_monitor.evaluator import evaluate_rows
+from feature_store_quality_monitor.io import load_json
+from feature_store_quality_monitor.metrics import EVALUATION_LATENCY_SECONDS, record_report
+
+app = FastAPI(
+    title="Feature Store Quality Monitor",
+    version="0.1.0",
+    description="Evaluates ML feature batches for schema, quality, and drift issues.",
+)
+
+
+class EvaluationRequest(BaseModel):
+    rows: list[dict[str, Any]] = Field(..., min_length=1)
+    baseline_profile: dict[str, Any] | None = None
+
+
+@app.get("/healthz")
+def healthz() -> dict[str, str]:
+    return {"status": "ok", "contract": SUPPORT_TICKET_FEATURE_CONTRACT.name}
+
+
+@app.post("/evaluate")
+def evaluate(request: EvaluationRequest) -> dict[str, Any]:
+    started = perf_counter()
+    baseline = request.baseline_profile or load_json_path_default()
+    report = evaluate_rows(request.rows, baseline, SUPPORT_TICKET_FEATURE_CONTRACT)
+    EVALUATION_LATENCY_SECONDS.observe(perf_counter() - started)
+    record_report(report)
+    return report
+
+
+@app.get("/metrics")
+def metrics() -> Response:
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
+
+
+def load_json_path_default() -> dict[str, Any]:
+    return load_json(Path("samples/baseline_profile.json"))

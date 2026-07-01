@@ -19,6 +19,12 @@ EVALUATION_LATENCY_SECONDS = Histogram(
     "Time spent evaluating a feature batch.",
 )
 
+HISTORY_REVIEWS_TOTAL = Counter(
+    "feature_quality_history_reviews_total",
+    "Feature quality history reviews by status.",
+    ["status"],
+)
+
 
 def record_report(report: dict[str, object]) -> None:
     status = str(report.get("status", "unknown"))
@@ -30,3 +36,6 @@ def record_report(report: dict[str, object]) -> None:
                 check=str(issue.get("check", "unknown")),
             ).inc()
 
+
+def record_history_review(review: dict[str, object]) -> None:
+    HISTORY_REVIEWS_TOTAL.labels(status=str(review.get("status", "unknown"))).inc()

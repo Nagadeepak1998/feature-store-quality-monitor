@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+CLI_ENV = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
 
 
 def test_cli_writes_report_and_returns_nonzero_on_failed_gate(tmp_path: Path) -> None:
@@ -24,6 +26,7 @@ def test_cli_writes_report_and_returns_nonzero_on_failed_gate(tmp_path: Path) ->
         ],
         check=False,
         capture_output=True,
+        env=CLI_ENV,
         text=True,
     )
 
@@ -31,3 +34,32 @@ def test_cli_writes_report_and_returns_nonzero_on_failed_gate(tmp_path: Path) ->
     assert "FAIL:" in result.stdout
     assert output.exists()
 
+
+def test_cli_writes_history_review_and_markdown(tmp_path: Path) -> None:
+    output = tmp_path / "history.json"
+    markdown_output = tmp_path / "history.md"
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "feature_store_quality_monitor.cli",
+            "history",
+            "--manifest",
+            str(ROOT / "samples/history_manifest.json"),
+            "--baseline",
+            str(ROOT / "samples/baseline_profile.json"),
+            "--output",
+            str(output),
+            "--markdown-output",
+            str(markdown_output),
+        ],
+        check=False,
+        capture_output=True,
+        env=CLI_ENV,
+        text=True,
+    )
+
+    assert result.returncode == 2
+    assert "BLOCK:" in result.stdout
+    assert output.exists()
+    assert "Longest failure streak" in markdown_output.read_text(encoding="utf-8")

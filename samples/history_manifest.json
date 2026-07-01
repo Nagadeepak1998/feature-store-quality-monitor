@@ -1,0 +1,16 @@
+{
+  "windows": [
+    {
+      "window": "2026-06-25",
+      "batch_path": "current_batch_good.csv"
+    },
+    {
+      "window": "2026-06-26",
+      "batch_path": "current_batch_bad.csv"
+    },
+    {
+      "window": "2026-06-27",
+      "batch_path": "current_batch_bad.csv"
+    }
+  ]
+}

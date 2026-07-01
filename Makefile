@@ -1,24 +1,26 @@
-.PHONY: install test lint run sample-eval docker-build docker-up
+.PHONY: install test lint run sample-eval history-report docker-build docker-up
 
 install:
 	python3 -m venv .venv
 	. .venv/bin/activate && pip install --upgrade pip && pip install -e '.[dev]'
 
 test:
-	. .venv/bin/activate && pytest
+	. .venv/bin/activate && PYTHONPATH=src pytest
 
 lint:
-	. .venv/bin/activate && ruff check .
+	. .venv/bin/activate && PYTHONPATH=src ruff check .
 
 run:
-	. .venv/bin/activate && uvicorn feature_store_quality_monitor.api:app --host 0.0.0.0 --port 8000
+	. .venv/bin/activate && PYTHONPATH=src uvicorn feature_store_quality_monitor.api:app --host 0.0.0.0 --port 8000
 
 sample-eval:
-	. .venv/bin/activate && feature-quality-monitor evaluate --input samples/current_batch_bad.csv --baseline samples/baseline_profile.json --output reports/latest_report.json
+	. .venv/bin/activate && PYTHONPATH=src python -m feature_store_quality_monitor.cli evaluate --input samples/current_batch_bad.csv --baseline samples/baseline_profile.json --output reports/latest_report.json
+
+history-report:
+	. .venv/bin/activate && PYTHONPATH=src python -m feature_store_quality_monitor.cli history --manifest samples/history_manifest.json --baseline samples/baseline_profile.json --output reports/history_review.json --markdown-output reports/history_review.md
 
 docker-build:
 	docker build -t feature-store-quality-monitor:local .
 
 docker-up:
 	docker compose up --build
-

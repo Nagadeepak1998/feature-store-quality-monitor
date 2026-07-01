@@ -15,10 +15,12 @@ flowchart LR
     D --> E[JSON quality report]
     D --> F[CLI exit code]
     D --> G[FastAPI /evaluate]
-    G --> H[Prometheus /metrics]
-    G --> I[Docker image]
-    I --> J[Kubernetes manifests]
-    I --> K[Terraform deployment skeleton]
+    D --> H[History review]
+    H --> I[Markdown release report]
+    G --> J[Prometheus /metrics]
+    G --> K[Docker image]
+    K --> L[Kubernetes manifests]
+    K --> M[Terraform deployment skeleton]
 ```
 
 ## What It Demonstrates
@@ -26,6 +28,8 @@ flowchart LR
 - MLOps feature quality gates for production support workflows
 - API and CLI parity through one shared evaluator
 - Drift and contract checks that produce recruiter-readable JSON reports
+- Scheduled history reviews that catch repeated failed feature windows
+- Markdown release-readiness reports for incident and deployment reviews
 - Prometheus metrics for pass/fail counts, issue classes, and latency
 - Docker, Kubernetes, Terraform, tests, linting, and CI-ready automation
 
@@ -62,6 +66,23 @@ make sample-eval
 
 `make sample-eval` is expected to exit non-zero because the sample includes out-of-range
 values, unknown categories, and a duplicate entity key.
+
+## Review Feature Quality History
+
+Generate a multi-window release-readiness review:
+
+```bash
+make history-report
+```
+
+The sample history is expected to exit non-zero because it contains two consecutive
+failed feature windows. It writes:
+
+- `reports/history_review.json`
+- `reports/history_review.md`
+
+The same logic is exposed through `POST /history` for platform services that want to
+review scheduled feature batches before publishing them.
 
 ## Run the API
 
@@ -149,6 +170,7 @@ Prometheus metrics exposed at `/metrics`:
 - `feature_quality_evaluations_total{status=...}`
 - `feature_quality_issues_total{severity=...,check=...}`
 - `feature_quality_evaluation_latency_seconds`
+- `feature_quality_history_reviews_total{status=...}`
 
 ## Security Notes
 
@@ -163,4 +185,3 @@ Prometheus metrics exposed at `/metrics`:
 - Sample data is synthetic.
 - Drift checks are deliberately transparent and lightweight.
 - This is a portfolio-scale control plane component, not a managed feature store.
-

@@ -12,13 +12,18 @@ feature publication.
 The monitor defines a feature contract for a support-ticket routing model. The same
 evaluation path powers the CLI, FastAPI endpoint, and tests. It checks schema presence,
 numeric ranges, category allowlists, duplicate entity keys, null rates, and simple drift
-signals against a baseline profile.
+signals against a baseline profile. A history-review path reuses the same evaluator
+across dated feature windows so repeated failures can block a release before bad
+features reach scoring jobs.
 
 ## Production Shape
 
 - API endpoint for platform integration: `POST /evaluate`
+- History endpoint for scheduled controls: `POST /history`
 - CLI for CI jobs and batch pipelines: `feature-quality-monitor evaluate`
+- CLI history report: `feature-quality-monitor history`
 - Prometheus metrics for evaluation status and issue classes
+- Markdown release-readiness reports for failed feature windows
 - Kubernetes manifests with probes, resources, non-root runtime, and scrape annotations
 - Terraform skeleton for ECR and CloudWatch logging
 - Dockerfile and Compose file for local service packaging
@@ -30,6 +35,9 @@ This repo demonstrates practical MLOps controls around data quality and operatio
 readiness, not just model training. It is intentionally small enough to inspect during
 a recruiter or hiring-manager screen while still showing production habits: shared
 domain logic, deterministic samples, deployable service shape, and observable failures.
+The history review gives the project a stronger incident-prevention story: a platform
+team can show a release manager which windows failed, which checks recur, and why the
+feature publication should be blocked or watched.
 
 ## Limitations
 
@@ -37,4 +45,3 @@ domain logic, deterministic samples, deployable service shape, and observable fa
 - Drift checks are intentionally transparent rather than statistically exhaustive.
 - Terraform stops at an infrastructure skeleton so it can be reviewed without cloud
   credentials or spend.
-

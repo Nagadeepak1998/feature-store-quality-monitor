@@ -22,3 +22,7 @@ def write_json(path: Path, payload: dict[str, Any]) -> None:
         json.dump(payload, file, indent=2, sort_keys=True)
         file.write("\n")
 
+
+def write_text(path: Path, payload: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(payload, encoding="utf-8")

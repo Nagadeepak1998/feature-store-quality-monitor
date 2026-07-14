@@ -15,8 +15,10 @@ from feature_store_quality_monitor.io import load_json
 from feature_store_quality_monitor.metrics import (
     EVALUATION_LATENCY_SECONDS,
     record_history_review,
+    record_publication_review,
     record_report,
 )
+from feature_store_quality_monitor.publication import evaluate_publication
 
 app = FastAPI(
     title="Feature Store Quality Monitor",
@@ -40,6 +42,11 @@ class HistoryRequest(BaseModel):
     baseline_profile: dict[str, Any] | None = None
 
 
+class PublicationRequest(BaseModel):
+    reference_time: str
+    feature_sets: list[dict[str, Any]] = Field(..., min_length=1)
+
+
 @app.get("/healthz")
 def healthz() -> dict[str, str]:
     return {"status": "ok", "contract": SUPPORT_TICKET_FEATURE_CONTRACT.name}
@@ -61,6 +68,13 @@ def history(request: HistoryRequest) -> dict[str, Any]:
     windows = [window.model_dump() for window in request.windows]
     review = evaluate_history(windows, baseline, SUPPORT_TICKET_FEATURE_CONTRACT)
     record_history_review(review)
+    return review
+
+
+@app.post("/publication")
+def publication(request: PublicationRequest) -> dict[str, Any]:
+    review = evaluate_publication(request.model_dump())
+    record_publication_review(review)
     return review
 
 

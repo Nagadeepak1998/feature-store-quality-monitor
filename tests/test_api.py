@@ -45,3 +45,16 @@ def test_api_history_review_and_metrics() -> None:
     assert response.json()["status"] == "block"
     metrics = client.get("/metrics")
     assert "feature_quality_history_reviews_total" in metrics.text
+
+
+def test_api_publication_review_and_metrics() -> None:
+    client = TestClient(app)
+    manifest = load_json(ROOT / "samples/publication_manifest.json")
+
+    response = client.post("/publication", json=manifest)
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "block"
+    assert response.json()["blocked_feature_set_count"] == 2
+    metrics = client.get("/metrics")
+    assert "feature_publication_reviews_total" in metrics.text

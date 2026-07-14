@@ -17,6 +17,8 @@ flowchart LR
     D --> G[FastAPI /evaluate]
     D --> H[History review]
     H --> I[Markdown release report]
+    D --> N[Publication readiness]
+    N --> O[Freshness and owner incident routing]
     G --> J[Prometheus /metrics]
     G --> K[Docker image]
     K --> L[Kubernetes manifests]
@@ -29,6 +31,7 @@ flowchart LR
 - API and CLI parity through one shared evaluator
 - Drift and contract checks that produce recruiter-readable JSON reports
 - Scheduled history reviews that catch repeated failed feature windows
+- Publication-readiness gates for feature freshness SLAs and owner attribution
 - Markdown release-readiness reports for incident and deployment reviews
 - Prometheus metrics for pass/fail counts, issue classes, and latency
 - Docker, Kubernetes, Terraform, tests, linting, and CI-ready automation
@@ -83,6 +86,25 @@ failed feature windows. It writes:
 
 The same logic is exposed through `POST /history` for platform services that want to
 review scheduled feature batches before publishing them.
+
+## Gate Feature Publication
+
+Generate a deterministic publication-readiness review:
+
+```bash
+make publication-report
+```
+
+The sample intentionally exits with code `2`: one feature set exceeds its freshness
+SLA and another has no accountable owner. The command writes JSON automation evidence
+and a recruiter-readable Markdown incident report:
+
+- `reports/publication_review.json`
+- `reports/publication_review.md`
+
+Platform services can use the same decision through `POST /publication`. The request
+includes an explicit `reference_time`, so tests and release evidence do not depend on
+the machine clock.
 
 ## Run the API
 
@@ -171,6 +193,7 @@ Prometheus metrics exposed at `/metrics`:
 - `feature_quality_issues_total{severity=...,check=...}`
 - `feature_quality_evaluation_latency_seconds`
 - `feature_quality_history_reviews_total{status=...}`
+- `feature_publication_reviews_total{status=...}`
 
 ## Security Notes
 
@@ -184,4 +207,6 @@ Prometheus metrics exposed at `/metrics`:
 
 - Sample data is synthetic.
 - Drift checks are deliberately transparent and lightweight.
+- Publication metadata is supplied by the caller; this service does not schedule or
+  materialize feature pipelines.
 - This is a portfolio-scale control plane component, not a managed feature store.

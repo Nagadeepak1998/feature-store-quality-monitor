@@ -7,6 +7,10 @@ from feature_store_quality_monitor.contracts import SUPPORT_TICKET_FEATURE_CONTR
 from feature_store_quality_monitor.evaluator import evaluate_rows
 from feature_store_quality_monitor.history import evaluate_history, render_history_markdown
 from feature_store_quality_monitor.io import load_csv_rows, load_json, write_json, write_text
+from feature_store_quality_monitor.publication import (
+    evaluate_publication,
+    render_publication_markdown,
+)
 
 
 def main() -> int:
@@ -33,6 +37,11 @@ def main() -> int:
     history.add_argument("--baseline", required=True, type=Path, help="Baseline profile JSON.")
     history.add_argument("--output", required=True, type=Path, help="Review JSON output path.")
     history.add_argument("--markdown-output", type=Path, help="Optional Markdown report path.")
+
+    publication = subparsers.add_parser("publication")
+    publication.add_argument("--manifest", required=True, type=Path)
+    publication.add_argument("--output", required=True, type=Path)
+    publication.add_argument("--markdown-output", type=Path)
 
     args = parser.parse_args()
     if args.command == "evaluate":
@@ -65,6 +74,17 @@ def main() -> int:
             f"{review['window_count']} reviewed"
         )
         return 2 if review["status"] in {"block", "review"} else 0
+    if args.command == "publication":
+        review = evaluate_publication(load_json(args.manifest))
+        write_json(args.output, review)
+        if args.markdown_output:
+            write_text(args.markdown_output, render_publication_markdown(review))
+        print(
+            f"{review['status'].upper()}: "
+            f"{review['blocked_feature_set_count']} blocked feature set(s) across "
+            f"{review['feature_set_count']} reviewed"
+        )
+        return 2 if review["status"] == "block" else 0
     return 1
 
 

@@ -6,6 +6,10 @@ from feature_store_quality_monitor.contracts import SUPPORT_TICKET_FEATURE_CONTR
 from feature_store_quality_monitor.evaluator import evaluate_rows
 from feature_store_quality_monitor.history import evaluate_history, render_history_markdown
 from feature_store_quality_monitor.io import load_csv_rows, load_json
+from feature_store_quality_monitor.publication import (
+    evaluate_publication,
+    render_publication_markdown,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -54,3 +58,14 @@ def test_history_review_blocks_consecutive_failed_batches() -> None:
     markdown = render_history_markdown(review)
     assert "Feature Quality History Review" in markdown
     assert "`range` on `account_age_days`" in markdown
+
+
+def test_publication_review_routes_stale_and_unowned_feature_sets() -> None:
+    review = evaluate_publication(load_json(ROOT / "samples/publication_manifest.json"))
+
+    assert review["status"] == "block"
+    assert review["blocked_feature_set_count"] == 2
+    assert review["owners_to_notify"] == ["customer-data@company.example", "unassigned"]
+    markdown = render_publication_markdown(review)
+    assert "freshness SLA exceeded by 120 minute(s)" in markdown
+    assert "`ticket_sentiment_hourly`: missing owner" in markdown

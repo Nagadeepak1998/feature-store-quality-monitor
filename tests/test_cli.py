@@ -63,3 +63,31 @@ def test_cli_writes_history_review_and_markdown(tmp_path: Path) -> None:
     assert "BLOCK:" in result.stdout
     assert output.exists()
     assert "Longest failure streak" in markdown_output.read_text(encoding="utf-8")
+
+
+def test_cli_writes_publication_review_and_markdown(tmp_path: Path) -> None:
+    output = tmp_path / "publication.json"
+    markdown_output = tmp_path / "publication.md"
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "feature_store_quality_monitor.cli",
+            "publication",
+            "--manifest",
+            str(ROOT / "samples/publication_manifest.json"),
+            "--output",
+            str(output),
+            "--markdown-output",
+            str(markdown_output),
+        ],
+        check=False,
+        capture_output=True,
+        env=CLI_ENV,
+        text=True,
+    )
+
+    assert result.returncode == 2
+    assert "BLOCK: 2 blocked feature set(s)" in result.stdout
+    assert output.exists()
+    assert "Incident Routing" in markdown_output.read_text(encoding="utf-8")

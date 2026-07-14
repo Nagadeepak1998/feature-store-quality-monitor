@@ -21,6 +21,11 @@ jobs:
         run: pytest
       - name: Smoke evaluate
         run: feature-quality-monitor evaluate --input samples/current_batch_good.csv --baseline samples/baseline_profile.json --output reports/ci-report.json
+      - name: Verify publication gate
+        run: |
+          set +e
+          feature-quality-monitor publication --manifest samples/publication_manifest.json --output reports/ci-publication.json
+          exit_code=$?
+          test "$exit_code" -eq 2
       - name: Build image
         run: docker build -t feature-store-quality-monitor:ci .
-

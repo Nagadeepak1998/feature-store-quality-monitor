@@ -16,18 +16,23 @@ signals against a baseline profile. A history-review path reuses the same evalua
 across dated feature windows so repeated failures can block a release before bad
 features reach scoring jobs. A separate publication-readiness path checks freshness
 SLAs and owner attribution, then routes blocked feature sets to accountable teams.
+An offline/online consistency gate compares entity-level values within an explicit
+tolerance, requires source, transformation, registry, and ownership lineage, and
+fingerprints the reviewed evidence.
 
 ## Production Shape
 
 - API endpoint for platform integration: `POST /evaluate`
 - History endpoint for scheduled controls: `POST /history`
 - Publication readiness endpoint: `POST /publication`
+- Offline/online parity endpoint: `POST /consistency`
 - CLI for CI jobs and batch pipelines: `feature-quality-monitor evaluate`
 - CLI history report: `feature-quality-monitor history`
 - CLI publication gate: `feature-quality-monitor publication`
 - Prometheus metrics for evaluation status and issue classes
 - Markdown release-readiness reports for failed feature windows
 - Deterministic freshness and ownership incident evidence for publication reviews
+- Deterministic lineage and offline/online parity evidence for feature releases
 - Kubernetes manifests with probes, resources, non-root runtime, and scrape annotations
 - Terraform skeleton for ECR and CloudWatch logging
 - Dockerfile and Compose file for local service packaging
@@ -47,6 +52,10 @@ The publication review adds the operational ownership story that quality statist
 alone cannot provide. A stale feature view blocks scoring before silent data-age
 regressions reach a model, while missing ownership is surfaced as an explicit routing
 failure instead of becoming an unassigned production incident.
+
+The consistency review covers a different failure mode: training and serving can use
+valid but different feature values. Blocking on parity mismatches and incomplete
+lineage makes that training-serving skew visible before model behavior degrades.
 
 ## Limitations
 

@@ -3,6 +3,10 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+from feature_store_quality_monitor.consistency import (
+    evaluate_consistency,
+    render_consistency_markdown,
+)
 from feature_store_quality_monitor.contracts import SUPPORT_TICKET_FEATURE_CONTRACT
 from feature_store_quality_monitor.evaluator import evaluate_rows
 from feature_store_quality_monitor.history import evaluate_history, render_history_markdown
@@ -42,6 +46,11 @@ def main() -> int:
     publication.add_argument("--manifest", required=True, type=Path)
     publication.add_argument("--output", required=True, type=Path)
     publication.add_argument("--markdown-output", type=Path)
+
+    consistency = subparsers.add_parser("consistency")
+    consistency.add_argument("--manifest", required=True, type=Path)
+    consistency.add_argument("--output", required=True, type=Path)
+    consistency.add_argument("--markdown-output", type=Path)
 
     args = parser.parse_args()
     if args.command == "evaluate":
@@ -83,6 +92,17 @@ def main() -> int:
             f"{review['status'].upper()}: "
             f"{review['blocked_feature_set_count']} blocked feature set(s) across "
             f"{review['feature_set_count']} reviewed"
+        )
+        return 2 if review["status"] == "block" else 0
+    if args.command == "consistency":
+        review = evaluate_consistency(load_json(args.manifest))
+        write_json(args.output, review)
+        if args.markdown_output:
+            write_text(args.markdown_output, render_consistency_markdown(review))
+        print(
+            f"{review['status'].upper()}: "
+            f"{review['mismatch_count']} mismatch(es) across "
+            f"{review['compared_value_count']} feature values"
         )
         return 2 if review["status"] == "block" else 0
     return 1

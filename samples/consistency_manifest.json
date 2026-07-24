@@ -1,0 +1,20 @@
+{
+  "feature_view": "support_ticket_routing_v3",
+  "entity_key": "ticket_id",
+  "features": ["prior_ticket_count", "sentiment_score", "plan_tier"],
+  "absolute_tolerance": 0.001,
+  "offline_rows": [
+    {"ticket_id": "t-501", "prior_ticket_count": 3, "sentiment_score": 0.2, "plan_tier": "pro"},
+    {"ticket_id": "t-502", "prior_ticket_count": 8, "sentiment_score": -0.1, "plan_tier": "enterprise"}
+  ],
+  "online_rows": [
+    {"ticket_id": "t-501", "prior_ticket_count": 3, "sentiment_score": 0.2, "plan_tier": "pro"},
+    {"ticket_id": "t-502", "prior_ticket_count": 7, "sentiment_score": -0.1, "plan_tier": "enterprise"}
+  ],
+  "lineage": {
+    "source_dataset": "support_lake.ticket_events_v4",
+    "transformation_commit": "8f2c29d",
+    "registry_version": "support-ticket-routing-v3",
+    "owner": "ml-platform"
+  }
+}

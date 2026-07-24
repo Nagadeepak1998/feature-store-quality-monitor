@@ -19,6 +19,8 @@ flowchart LR
     H --> I[Markdown release report]
     D --> N[Publication readiness]
     N --> O[Freshness and owner incident routing]
+    D --> P[Offline/online consistency]
+    P --> Q[Lineage and parity evidence]
     G --> J[Prometheus /metrics]
     G --> K[Docker image]
     K --> L[Kubernetes manifests]
@@ -32,6 +34,7 @@ flowchart LR
 - Drift and contract checks that produce recruiter-readable JSON reports
 - Scheduled history reviews that catch repeated failed feature windows
 - Publication-readiness gates for feature freshness SLAs and owner attribution
+- Offline/online consistency checks with lineage completeness and evidence fingerprints
 - Markdown release-readiness reports for incident and deployment reviews
 - Prometheus metrics for pass/fail counts, issue classes, and latency
 - Docker, Kubernetes, Terraform, tests, linting, and CI-ready automation
@@ -105,6 +108,24 @@ and a recruiter-readable Markdown incident report:
 Platform services can use the same decision through `POST /publication`. The request
 includes an explicit `reference_time`, so tests and release evidence do not depend on
 the machine clock.
+
+## Review Offline/Online Consistency
+
+Generate a parity and lineage review before publishing a feature view:
+
+```bash
+make consistency-report
+```
+
+The synthetic sample intentionally exits with code `2` because one online feature
+value differs from its offline source beyond the configured tolerance. It writes:
+
+- `reports/consistency_review.json`
+- `reports/consistency_review.md`
+
+The same evaluator powers `POST /consistency`. Every decision includes a deterministic
+SHA-256 fingerprint over the compared values and lineage metadata, making the evidence
+easy to bind to a release or incident record.
 
 ## Run the API
 
@@ -194,6 +215,7 @@ Prometheus metrics exposed at `/metrics`:
 - `feature_quality_evaluation_latency_seconds`
 - `feature_quality_history_reviews_total{status=...}`
 - `feature_publication_reviews_total{status=...}`
+- `feature_consistency_reviews_total{status=...}`
 
 ## Security Notes
 
@@ -209,4 +231,6 @@ Prometheus metrics exposed at `/metrics`:
 - Drift checks are deliberately transparent and lightweight.
 - Publication metadata is supplied by the caller; this service does not schedule or
   materialize feature pipelines.
+- Consistency inputs are caller-provided snapshots; the service does not connect to a
+  managed online store.
 - This is a portfolio-scale control plane component, not a managed feature store.

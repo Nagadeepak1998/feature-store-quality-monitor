@@ -1,4 +1,4 @@
-.PHONY: install test lint run sample-eval history-report publication-report docker-build docker-up
+.PHONY: install test lint run sample-eval history-report publication-report consistency-report docker-build docker-up
 
 install:
 	python3 -m venv .venv
@@ -21,6 +21,9 @@ history-report:
 
 publication-report:
 	. .venv/bin/activate && PYTHONPATH=src python -m feature_store_quality_monitor.cli publication --manifest samples/publication_manifest.json --output reports/publication_review.json --markdown-output reports/publication_review.md
+
+consistency-report:
+	. .venv/bin/activate && PYTHONPATH=src python -m feature_store_quality_monitor.cli consistency --manifest samples/consistency_manifest.json --output reports/consistency_review.json --markdown-output reports/consistency_review.md
 
 docker-build:
 	docker build -t feature-store-quality-monitor:local .

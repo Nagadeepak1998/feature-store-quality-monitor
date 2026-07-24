@@ -27,5 +27,11 @@ jobs:
           feature-quality-monitor publication --manifest samples/publication_manifest.json --output reports/ci-publication.json
           exit_code=$?
           test "$exit_code" -eq 2
+      - name: Verify consistency gate
+        run: |
+          set +e
+          feature-quality-monitor consistency --manifest samples/consistency_manifest.json --output reports/ci-consistency.json
+          exit_code=$?
+          test "$exit_code" -eq 2
       - name: Build image
         run: docker build -t feature-store-quality-monitor:ci .

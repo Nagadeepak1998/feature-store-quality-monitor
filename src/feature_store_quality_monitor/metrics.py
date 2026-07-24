@@ -31,6 +31,12 @@ PUBLICATION_REVIEWS_TOTAL = Counter(
     ["status"],
 )
 
+CONSISTENCY_REVIEWS_TOTAL = Counter(
+    "feature_consistency_reviews_total",
+    "Offline/online feature consistency reviews by status.",
+    ["status"],
+)
+
 
 def record_report(report: dict[str, object]) -> None:
     status = str(report.get("status", "unknown"))
@@ -49,3 +55,7 @@ def record_history_review(review: dict[str, object]) -> None:
 
 def record_publication_review(review: dict[str, object]) -> None:
     PUBLICATION_REVIEWS_TOTAL.labels(status=str(review.get("status", "unknown"))).inc()
+
+
+def record_consistency_review(review: dict[str, object]) -> None:
+    CONSISTENCY_REVIEWS_TOTAL.labels(status=str(review.get("status", "unknown"))).inc()
